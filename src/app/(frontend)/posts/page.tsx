@@ -3,6 +3,7 @@ import type { Metadata } from 'next/types'
 import { CollectionArchive } from '@/components/CollectionArchive'
 import { PageRange } from '@/components/PageRange'
 import { Pagination } from '@/components/Pagination'
+import type { Post } from '@/payload-types'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import React from 'react'
@@ -11,21 +12,46 @@ import PageClient from './page.client'
 export const dynamic = 'force-static'
 export const revalidate = 600
 
-export default async function Page() {
-  const payload = await getPayload({ config: configPromise })
+type PostCardData = Pick<Post, 'categories' | 'meta' | 'slug' | 'title'>
 
-  const posts = await payload.find({
-    collection: 'posts',
-    depth: 1,
-    limit: 12,
-    overrideAccess: false,
-    select: {
-      title: true,
-      slug: true,
-      categories: true,
-      meta: true,
-    },
-  })
+export default async function Page() {
+  let posts: {
+    docs: PostCardData[]
+    page: number
+    totalDocs: number
+    totalPages: number
+  } = {
+    docs: [],
+    page: 1,
+    totalDocs: 0,
+    totalPages: 1,
+  }
+
+  try {
+    const payload = await getPayload({ config: configPromise })
+
+    const result = await payload.find({
+      collection: 'posts',
+      depth: 1,
+      limit: 12,
+      overrideAccess: false,
+      select: {
+        title: true,
+        slug: true,
+        categories: true,
+        meta: true,
+      },
+    })
+
+    posts = {
+      docs: result.docs,
+      page: result.page ?? 1,
+      totalDocs: result.totalDocs,
+      totalPages: result.totalPages ?? 1,
+    }
+  } catch {
+    posts = posts
+  }
 
   return (
     <div className="pt-24 pb-24">
