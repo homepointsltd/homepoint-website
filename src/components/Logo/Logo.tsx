@@ -1,4 +1,7 @@
+import { cn } from '@/utilities/ui'
+import Image from 'next/image'
 import React from 'react'
+import homePointLogo from '../../../public/homepointlogo.png'
 
 interface Props {
   className?: string
@@ -7,16 +10,20 @@ interface Props {
 }
 
 export const Logo = (props: Props) => {
-  const { className } = props
+  const { className, loading = 'lazy', priority } = props
+  const isPriority = priority === 'high'
 
   return (
-    <div className={className}>
-      <span className="block text-[0.7rem] font-semibold uppercase tracking-[0.28em] text-brand-accent">
-        Home Point
-      </span>
-      <span className="block font-display text-[1.4rem] leading-none text-brand-primary">
-        Investments
-      </span>
+    <div className={cn('relative h-12 w-[10.5rem] sm:h-14 sm:w-[12rem]', className)}>
+      <Image
+        alt="Home Point Investments"
+        className="object-contain object-left"
+        fill
+        loading={!isPriority ? loading : undefined}
+        priority={isPriority}
+        sizes="(min-width: 640px) 192px, 168px"
+        src={homePointLogo}
+      />
     </div>
   )
 }

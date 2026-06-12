@@ -11,6 +11,10 @@ const NEXT_PUBLIC_SERVER_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
   ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
   : process.env.__NEXT_PRIVATE_ORIGIN || 'http://localhost:3000'
 
+const HOMEPOINT_MEDIA_ORIGIN = new URL(
+  process.env.HOMEPOINT_MEDIA_UPLOAD_URL || 'https://nyatidigital.com/upload.php',
+).origin
+
 const nextConfig: NextConfig = {
   // Temporarily required on Windows until Next.js fixes Turbopack Sass resolution.
   // See: https://github.com/vercel/next.js/issues/86431
@@ -25,11 +29,12 @@ const nextConfig: NextConfig = {
     ],
     qualities: [100],
     remotePatterns: [
-      ...[NEXT_PUBLIC_SERVER_URL /* 'https://example.com' */].map((item) => {
+      ...Array.from(new Set([NEXT_PUBLIC_SERVER_URL, HOMEPOINT_MEDIA_ORIGIN])).map((item) => {
         const url = new URL(item)
 
         return {
           hostname: url.hostname,
+          pathname: '/**',
           protocol: url.protocol.replace(':', '') as 'http' | 'https',
         }
       }),

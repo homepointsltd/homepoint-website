@@ -300,6 +300,31 @@ export interface Media {
     };
     [k: string]: unknown;
   } | null;
+  remoteUrl?: string | null;
+  remoteThumbnailURL?: string | null;
+  remoteSizes?: {
+    thumbnail?: {
+      url?: string | null;
+    };
+    square?: {
+      url?: string | null;
+    };
+    small?: {
+      url?: string | null;
+    };
+    medium?: {
+      url?: string | null;
+    };
+    large?: {
+      url?: string | null;
+    };
+    xlarge?: {
+      url?: string | null;
+    };
+    og?: {
+      url?: string | null;
+    };
+  };
   folder?: (number | null) | FolderInterface;
   updatedAt: string;
   createdAt: string;
@@ -1351,6 +1376,47 @@ export interface ProjectsSelect<T extends boolean = true> {
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
+  remoteUrl?: T;
+  remoteThumbnailURL?: T;
+  remoteSizes?:
+    | T
+    | {
+        thumbnail?:
+          | T
+          | {
+              url?: T;
+            };
+        square?:
+          | T
+          | {
+              url?: T;
+            };
+        small?:
+          | T
+          | {
+              url?: T;
+            };
+        medium?:
+          | T
+          | {
+              url?: T;
+            };
+        large?:
+          | T
+          | {
+              url?: T;
+            };
+        xlarge?:
+          | T
+          | {
+              url?: T;
+            };
+        og?:
+          | T
+          | {
+              url?: T;
+            };
+      };
   folder?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1831,6 +1897,7 @@ export interface HomePage {
   eyebrow?: string | null;
   heroTitle: string;
   heroDescription: string;
+  heroImage?: (number | null) | Media;
   links?:
     | {
         link: {
@@ -1857,6 +1924,7 @@ export interface HomePage {
     | null;
   trustPoints?:
     | {
+        icon: 'verified' | 'payments' | 'handshake';
         label: string;
         id?: string | null;
       }[]
@@ -1948,6 +2016,7 @@ export interface HomePageSelect<T extends boolean = true> {
   eyebrow?: T;
   heroTitle?: T;
   heroDescription?: T;
+  heroImage?: T;
   links?:
     | T
     | {
@@ -1965,6 +2034,7 @@ export interface HomePageSelect<T extends boolean = true> {
   trustPoints?:
     | T
     | {
+        icon?: T;
         label?: T;
         id?: T;
       };

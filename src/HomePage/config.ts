@@ -3,6 +3,21 @@ import type { GlobalConfig } from 'payload'
 import { linkGroup } from '@/fields/linkGroup'
 import { revalidateHomePage } from './hooks/revalidateHomePage'
 
+const heroTrustIconOptions = [
+  {
+    label: 'Verified',
+    value: 'verified',
+  },
+  {
+    label: 'Payments',
+    value: 'payments',
+  },
+  {
+    label: 'Handshake',
+    value: 'handshake',
+  },
+]
+
 export const HomePage: GlobalConfig = {
   slug: 'homePage',
   access: {
@@ -27,6 +42,11 @@ export const HomePage: GlobalConfig = {
       defaultValue:
         'Helping Kenyan and diaspora investors acquire strategic land in high-growth locations with verified titles and flexible payment plans.',
     },
+    {
+      name: 'heroImage',
+      type: 'upload',
+      relationTo: 'media',
+    },
     linkGroup({
       appearances: false,
       overrides: {
@@ -40,6 +60,13 @@ export const HomePage: GlobalConfig = {
         initCollapsed: true,
       },
       fields: [
+        {
+          name: 'icon',
+          type: 'select',
+          defaultValue: 'verified',
+          options: heroTrustIconOptions,
+          required: true,
+        },
         {
           name: 'label',
           type: 'text',

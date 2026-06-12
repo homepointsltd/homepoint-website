@@ -11,9 +11,14 @@ const getImageURL = (image?: Media | Config['db']['defaultIDType'] | null) => {
   let url = serverUrl + '/website-template-OG.webp'
 
   if (image && typeof image === 'object' && 'url' in image) {
-    const ogUrl = image.sizes?.og?.url
+    const ogUrl = image.remoteSizes?.og?.url || image.sizes?.og?.url
+    const baseUrl = image.remoteUrl || image.url
 
-    url = ogUrl ? serverUrl + ogUrl : serverUrl + image.url
+    if (ogUrl) {
+      url = ogUrl.startsWith('http') ? ogUrl : serverUrl + ogUrl
+    } else if (baseUrl) {
+      url = baseUrl.startsWith('http') ? baseUrl : serverUrl + baseUrl
+    }
   }
 
   return url

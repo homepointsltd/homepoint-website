@@ -5,6 +5,8 @@ declare global {
       DATABASE_URL: string
       NEXT_PUBLIC_SERVER_URL: string
       VERCEL_PROJECT_PRODUCTION_URL: string
+        HOMEPOINT_MEDIA_UPLOAD_API_KEY?: string
+        HOMEPOINT_MEDIA_UPLOAD_URL?: string
     }
   }
 }

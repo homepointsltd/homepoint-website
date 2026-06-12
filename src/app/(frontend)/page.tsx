@@ -3,9 +3,9 @@ import type { Metadata } from 'next'
 import { CMSLink } from '@/components/Link'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { Media } from '@/components/Media'
-import { ProjectCard } from '@/components/ProjectCard'
 import { ProjectStatusBadge } from '@/components/ProjectStatusBadge'
 import configPromise from '@payload-config'
+import { CheckCheck, CreditCard, Handshake } from 'lucide-react'
 import { getPayload } from 'payload'
 import { draftMode } from 'next/headers'
 import Link from 'next/link'
@@ -15,8 +15,19 @@ import type { Page } from '@/payload-types'
 
 import { generateMeta } from '@/utilities/generateMeta'
 import { formatKES } from '@/utilities/formatPrice'
+import { ProjectCard } from '@/components/ProjectCard'
 
-const fallbackTrustPoints = ['Verified titles', 'Flexible payment plans', 'Trusted partner process']
+const fallbackTrustPoints = [
+	{ icon: 'verified', label: 'Verified titles' },
+	{ icon: 'payments', label: 'Flexible payment plans' },
+	{ icon: 'handshake', label: 'Trusted partner process' },
+] as const
+
+const heroTrustIcons = {
+	handshake: Handshake,
+	payments: CreditCard,
+	verified: CheckCheck,
+} as const
 
 const fallbackReasons = [
 	{
@@ -53,11 +64,31 @@ const fallbackStats = [
 ]
 
 const journeySteps = [
-	'Browse projects aligned to your budget and preferred growth corridor.',
-	'Schedule a consultation or site visit with the Home Point team.',
-	'Reserve the plot that fits your investment plan.',
-	'Complete payment through cash or an agreed installment plan.',
-	'Receive ownership documents and continue tracking the asset.',
+	{
+		title: 'Browse projects',
+		description:
+			'Explore our curated selection of high-growth land investment opportunities across trusted growth corridors.',
+	},
+	{
+		title: 'Schedule site visit',
+		description:
+			'Book a consultation or site tour to assess the location, access roads, and long-term value proposition.',
+	},
+	{
+		title: 'Reserve your plot',
+		description:
+			'Secure the plot that fits your investment plan with a commitment fee and guided reservation process.',
+	},
+	{
+		title: 'Complete payment',
+		description:
+			'Choose between cash settlement or an agreed installment plan structured around your timeline.',
+	},
+	{
+		title: 'Receive ownership',
+		description:
+			'Finalize the transfer and receive your ownership documents with transparent follow-up from the team.',
+	},
 ]
 
 export default async function HomePage() {
@@ -101,10 +132,7 @@ export default async function HomePage() {
 
 	const projects = featuredProjects
 	const heroProject = projects[0]
-	const trustPoints =
-		homePageData?.trustPoints?.length
-			? homePageData.trustPoints.map(({ label }) => label)
-			: fallbackTrustPoints
+	const trustPoints = homePageData?.trustPoints?.length ? homePageData.trustPoints : fallbackTrustPoints
 	const reasons = homePageData?.reasons?.length ? homePageData.reasons : fallbackReasons
 	const stats = homePageData?.stats?.length ? homePageData.stats : fallbackStats
 	const testimonial = homePageData?.testimonial?.quote
@@ -120,109 +148,98 @@ export default async function HomePage() {
 	const heroDescription =
 		homePageData?.heroDescription ||
 		'Home Point Investments helps Kenyan and diaspora buyers acquire verified land in strong growth locations through a premium, transparent process.'
+	const heroImage =
+		typeof homePageData?.heroImage === 'object' && homePageData.heroImage
+			? homePageData.heroImage
+			: typeof heroProject?.heroImage === 'object'
+				? heroProject.heroImage
+				: null
 
 	return (
 		<main className="brand-main overflow-hidden">
 			{draft && <LivePreviewListener />}
 
-			<section className="relative isolate border-b border-brand-outline/30">
-				<div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(194,193,255,0.38),_transparent_45%),radial-gradient(circle_at_bottom_right,_rgba(187,0,19,0.08),_transparent_30%),linear-gradient(180deg,#fdf8ff_0%,#f7f1ff_100%)]" />
-				<div className="container-brand relative grid gap-14 pb-18 pt-32 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-					<div>
-						<p className="brand-kicker">{homePageData?.eyebrow || 'Premium land and wealth creation'}</p>
-						<h1 className="mt-6 max-w-4xl font-display text-5xl leading-[1.02] text-brand-primary sm:text-6xl xl:text-7xl">
-							{heroTitle}
-						</h1>
-						<p className="mt-7 max-w-2xl text-lg leading-8 text-brand-muted sm:text-xl">
-							{heroDescription}
-						</p>
+			<section className="relative flex min-h-screen items-center justify-center overflow-hidden border-b border-brand-outline/20 pt-20 text-white">
+				<div className="absolute inset-0">
+					{heroImage ? (
+						<Media
+							className="h-full w-full"
+							imgClassName="h-full w-full object-cover"
+							priority
+							resource={heroImage}
+							size="100vw"
+						/>
+					) : (
+						<div className="h-full w-full bg-[radial-gradient(circle_at_top,_rgba(194,193,255,0.2),_transparent_35%),linear-gradient(180deg,#312d45_0%,#0f036d_55%,#120447_100%)]" />
+					)}
+					<div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,3,109,0.72)_0%,rgba(15,3,109,0.42)_45%,rgba(15,3,109,0.76)_100%)]" />
+				</div>
 
-						<div className="mt-9 flex flex-col gap-3 sm:flex-row">
-							{homePageData?.links?.length ? (
-								homePageData.links.slice(0, 2).map(({ link }, index) => (
-									<CMSLink
-										className={index === 0 ? 'brand-primary-button' : 'brand-outline-button'}
-										key={index}
-										{...link}
-									/>
-								))
-							) : (
-								<>
-									<Link className="brand-primary-button" href="/#projects">
-										View available projects
-									</Link>
-									<Link className="brand-outline-button" href="/#contact">
-										Talk to an advisor
-									</Link>
-								</>
-							)}
-						</div>
+				<div className="container-brand relative z-10 pb-14 pt-14 text-center">
+					<p className="mx-auto max-w-3xl text-sm font-semibold uppercase tracking-[0.32em] text-white/82">
+						{homePageData?.eyebrow || 'Premium land and wealth creation'}
+					</p>
+					<h1 className="mx-auto mt-6 max-w-5xl font-display text-5xl leading-[1.02] text-white sm:text-6xl xl:text-7xl">
+						{heroTitle}
+					</h1>
+					<p className="mx-auto mt-7 max-w-3xl text-lg leading-8 text-white/82 sm:text-xl sm:leading-9">
+						{heroDescription}
+					</p>
 
-						<div className="mt-12 grid gap-4 sm:grid-cols-3">
-							{trustPoints.map((point) => (
-								<div
-									className="rounded-[1.35rem] border border-brand-outline/35 bg-white/80 p-5 shadow-[0_24px_80px_-58px_rgba(15,3,109,0.45)] backdrop-blur"
-									key={point}
-								>
-									<p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-primary">
-										{point}
-									</p>
-								</div>
-							))}
-						</div>
-					</div>
-
-					<div>
-						{heroProject ? (
-							<div className="relative overflow-hidden rounded-[2.2rem] border border-brand-outline/30 bg-brand-navy shadow-[0_40px_120px_-70px_rgba(15,3,109,0.75)]">
-								{typeof heroProject.heroImage === 'object' && heroProject.heroImage && (
-									<Media
-										className="h-full w-full"
-										imgClassName="aspect-[4/4.8] h-full w-full object-cover opacity-88"
-										priority
-										resource={heroProject.heroImage}
-										size="(min-width: 1024px) 46vw, 100vw"
-									/>
-								)}
-								<div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,3,109,0.1)_0%,rgba(15,3,109,0.85)_82%)]" />
-								<div className="absolute inset-x-0 bottom-0 p-8 text-white sm:p-10">
-									<ProjectStatusBadge status={heroProject.projectStatus} />
-									<p className="mt-5 text-sm font-semibold uppercase tracking-[0.18em] text-white/72">
-										{heroProject.location}
-									</p>
-									<h2 className="mt-3 font-display text-4xl leading-tight sm:text-5xl">
-										{heroProject.title}
-									</h2>
-									<p className="mt-4 max-w-xl text-base leading-8 text-white/80">
-										{heroProject.summary}
-									</p>
-
-									<div className="mt-8 flex flex-wrap items-center gap-5 border-t border-white/15 pt-6">
-										<div>
-											<span className="brand-detail-label text-white/60">Price from</span>
-											<p className="mt-2 font-display text-3xl">{formatKES(heroProject.priceFrom)}</p>
-										</div>
-										<div className="h-10 w-px bg-white/12" />
-										<div>
-											<span className="brand-detail-label text-white/60">Plot size</span>
-											<p className="mt-2 text-base font-semibold">{heroProject.plotSize}</p>
-										</div>
-										<Link className="ml-auto brand-outline-button border-white/30 text-white hover:bg-white hover:text-brand-primary" href={`/projects/${heroProject.slug}`}>
-											View project details
-										</Link>
-									</div>
-								</div>
-							</div>
+					<div className="mt-10 flex flex-col items-center justify-center gap-4 md:flex-row">
+						{homePageData?.links?.length ? (
+							homePageData.links.slice(0, 2).map(({ link }, index) => (
+								<CMSLink
+									className={
+										index === 0
+											? 'brand-primary-button border-brand-accent bg-brand-accent text-white hover:bg-[#9d171d]'
+											: 'brand-outline-button border-white/30 bg-white/10 text-white backdrop-blur hover:bg-white/20 hover:text-white'
+									}
+									key={index}
+									{...link}
+								/>
+							))
 						) : (
-							<div className="rounded-[2.2rem] border border-brand-outline/30 bg-white p-10 shadow-[0_40px_120px_-70px_rgba(15,3,109,0.5)]">
-								<p className="brand-kicker">CMS ready</p>
-								<h2 className="mt-5 font-display text-4xl text-brand-primary">Add your first project in Payload.</h2>
-								<p className="mt-4 text-lg leading-8 text-brand-muted">
-									Once projects are created and marked as featured, they will appear here automatically.
-								</p>
-							</div>
+							<>
+								<Link className="brand-primary-button border-brand-accent bg-brand-accent text-white hover:bg-[#9d171d]" href="/#projects">
+									View available projects
+								</Link>
+								<Link className="brand-outline-button border-white/30 bg-white/10 text-white backdrop-blur hover:bg-white/20 hover:text-white" href="/#contact">
+									Book a site visit
+								</Link>
+							</>
 						)}
 					</div>
+
+					<div className="mx-auto mt-16 grid max-w-5xl gap-4 md:grid-cols-3">
+						{trustPoints.slice(0, 3).map((point) => {
+							const Icon = heroTrustIcons[point.icon as keyof typeof heroTrustIcons] || CheckCheck
+
+							return (
+								<div
+									className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm"
+									key={`${point.icon}-${point.label}`}
+								>
+									<Icon className="h-5 w-5 text-brand-accent" />
+									<span className="text-sm font-semibold uppercase tracking-[0.18em] text-white">
+										{point.label}
+									</span>
+								</div>
+							)
+						})}
+					</div>
+
+					{heroProject ? (
+						<div className="mx-auto mt-10 flex max-w-5xl flex-wrap items-center justify-center gap-x-6 gap-y-4 text-sm text-white/82">
+							<ProjectStatusBadge className="bg-white/90 text-brand-primary" status={heroProject.projectStatus} />
+							<span className="uppercase tracking-[0.18em]">{heroProject.location}</span>
+							<span>{formatKES(heroProject.priceFrom)}</span>
+							<span>{heroProject.plotSize}</span>
+							<Link className="font-semibold text-white underline decoration-white/35 underline-offset-4 hover:decoration-white" href={`/projects/${heroProject.slug}`}>
+								View {heroProject.title}
+							</Link>
+						</div>
+					) : null}
 				</div>
 			</section>
 
@@ -293,19 +310,49 @@ export default async function HomePage() {
 				<div className="mx-auto max-w-3xl text-center">
 					<p className="brand-kicker">How it works</p>
 					<h2 className="mt-4 font-display text-4xl text-brand-primary sm:text-5xl">
-						A disciplined process from first inquiry to ownership.
+						Your investment journey.
 					</h2>
+					<p className="mt-4 text-lg leading-8 text-brand-muted">
+						A simple, transparent process designed to take you from first inquiry to secure ownership.
+					</p>
 				</div>
 
-				<div className="mt-14 grid gap-5 md:grid-cols-5">
-					{journeySteps.map((step, index) => (
-						<div className="rounded-[1.7rem] border border-brand-outline/35 bg-white p-6 shadow-[0_20px_70px_-56px_rgba(15,3,109,0.35)]" key={step}>
-							<span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-brand-accent text-sm font-semibold text-white">
-								{index + 1}
-							</span>
-							<p className="mt-5 text-sm leading-7 text-brand-muted">{step}</p>
-						</div>
-					))}
+				<div className="relative mx-auto mt-16 max-w-6xl">
+					<div className="absolute bottom-0 left-5 top-0 w-px bg-brand-outline/70 md:left-1/2 md:-translate-x-1/2" />
+					<div className="space-y-7 md:space-y-9">
+						{journeySteps.map((step, index) => {
+							const isRightAligned = index % 2 === 0
+							const isFinalStep = index === journeySteps.length - 1
+
+							return (
+								<div
+									className={`relative flex flex-col gap-4 md:items-center ${
+										isRightAligned ? 'md:flex-row' : 'md:flex-row-reverse'
+									}`}
+									key={step.title}
+								>
+									<div
+										className={`ml-14 rounded-[1.7rem] border p-6 shadow-[0_20px_70px_-56px_rgba(15,3,109,0.2)] md:ml-0 md:w-[calc(50%-2.75rem)] ${
+											isFinalStep
+												? 'border-brand-accent bg-brand-accent text-white shadow-[0_28px_90px_-50px_rgba(187,0,19,0.55)]'
+												: 'border-brand-outline/35 bg-white'
+										} ${isRightAligned ? 'md:text-right' : 'md:text-left'}`}
+									>
+										<h3 className={`text-2xl ${isFinalStep ? 'text-white' : 'text-brand-primary'}`}>{step.title}</h3>
+										<p className={`mt-3 text-sm leading-7 ${isFinalStep ? 'text-white/88' : 'text-brand-muted'}`}>
+											{step.description}
+										</p>
+									</div>
+
+									<div className="absolute left-0 top-7 flex h-10 w-10 items-center justify-center rounded-full border-4 border-brand-surface bg-brand-accent text-sm font-semibold text-white md:left-1/2 md:-translate-x-1/2">
+										{index + 1}
+									</div>
+
+									<div className="hidden md:block md:w-[calc(50%-2.75rem)]" />
+								</div>
+							)
+						})}
+					</div>
 				</div>
 			</section>
 
